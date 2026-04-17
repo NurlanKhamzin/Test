@@ -433,8 +433,9 @@ def write_output_rows(csv_path: str, rows: Sequence[Dict[str, Any]]) -> None:
             writer.writerow({h: row.get(h, "") for h in headers})
 
 
-def main() -> None:
-    args = parse_args()
+def main(argv: Optional[Sequence[str]] = None) -> None:
+    """Run pipeline; pass argv list when calling from notebooks/programmatically."""
+    args = parse_args(argv)
 
     rows = read_input_rows(args.input_csv)
 

@@ -72,6 +72,31 @@ python3 customs_enrichment_single_prompt.py \
   --model gpt-4.1-mini
 ```
 
+## Run from Jupyter Notebook without ipykernel argparse conflicts
+
+If you run script code directly inside a notebook kernel, prefer calling `main([...])`:
+
+```python
+from customs_enrichment_single_prompt import main
+
+main([
+    "--input-csv", "prod-llm-app-789-lines.csv",
+    "--output-csv", "df_rr_single_prompt.csv",
+    "--provider", "azure",
+    "--model", "gpt-4o-gs-2024-11-20",
+])
+```
+
+Alternative: set env vars and run with `%run`:
+
+```python
+import os
+os.environ["INPUT_CSV"] = "prod-llm-app-789-lines.csv"
+os.environ["MODEL"] = "gpt-4o-gs-2024-11-20"
+
+%run customs_enrichment_single_prompt.py --provider azure
+```
+
 ## Running from Jupyter / Notebook
 
 If you run the script from a notebook kernel, pass arguments explicitly:
