@@ -347,9 +347,13 @@ class DocumentSource:
         return json.loads(raw)
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Single-prompt customs enrichment pipeline")
-    parser.add_argument("--input-csv", required=True, help="CSV with columns: SC, CD, Year")
+    parser.add_argument(
+        "--input-csv",
+        default=os.getenv("INPUT_CSV"),
+        help="CSV with columns: SC, CD, Year (or set INPUT_CSV env var)",
+    )
     parser.add_argument("--output-csv", default="df_rr_single_prompt.csv")
 
     parser.add_argument("--local-json-dir", default=None, help="Use local JSON files instead of Azure Blob")
@@ -357,7 +361,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--container-name", default=os.getenv("AZURE_STORAGE_CONTAINER_NAME"))
 
     parser.add_argument("--provider", choices=["azure", "openai", "openai_compatible"], default="azure")
-    parser.add_argument("--model", required=True, help="Model/deployment name")
+    parser.add_argument("--model", default=os.getenv("MODEL"), help="Model/deployment name (or set MODEL env var)")
     parser.add_argument("--api-key", default=None, help="API key for selected provider")
     parser.add_argument("--base-url", default=None, help="Base URL for openai_compatible providers")
     parser.add_argument("--azure-endpoint", default=None, help="Azure endpoint")
@@ -367,7 +371,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-context-chars", type=int, default=45000)
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--max-tokens", type=int, default=3000)
-    return parser.parse_args()
+
+    # parse_known_args keeps notebook/ipykernel launcher flags from failing execution.
+    args, _unknown = parser.parse_known_args(argv)
+
+    missing: List[str] = []
+    if not safe_str(args.input_csv):
+        missing.append("--input-csv (or INPUT_CSV env var)")
+    if not safe_str(args.model):
+        missing.append("--model (or MODEL env var)")
+    if missing:
+        parser.error("Missing required arguments: " + ", ".join(missing))
+
+    return args
 
 
 def read_input_rows(csv_path: str) -> List[Dict[str, str]]:

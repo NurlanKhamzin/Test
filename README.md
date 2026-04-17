@@ -71,3 +71,29 @@ python3 customs_enrichment_single_prompt.py \
   --provider openai \
   --model gpt-4.1-mini
 ```
+
+## Running from Jupyter / Notebook
+
+If you run the script from a notebook kernel, pass arguments explicitly:
+
+```python
+!python3 customs_enrichment_single_prompt.py \
+  --input-csv prod-llm-app-789-lines.csv \
+  --output-csv df_rr_single_prompt.csv \
+  --provider azure \
+  --model gpt-4o-gs-2024-11-20
+```
+
+Alternatively, set environment variables for required args:
+
+```python
+import os
+os.environ["INPUT_CSV"] = "prod-llm-app-789-lines.csv"
+os.environ["MODEL"] = "gpt-4o-gs-2024-11-20"
+```
+
+Then run:
+
+```python
+%run customs_enrichment_single_prompt.py --provider azure
+```
