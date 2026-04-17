@@ -1,1 +1,73 @@
-# Test
+# Customs enrichment (single-prompt pipeline)
+
+This repository now includes `customs_enrichment_single_prompt.py`, a rewritten extraction pipeline that:
+
+- uses **one robust prompt template** (instead of many prompt variants),
+- processes data **per document** (not per row) for better throughput,
+- supports **multiple LLM backends**:
+  - Azure OpenAI
+  - OpenAI
+  - OpenAI-compatible endpoints (OpenRouter, Groq, local vLLM, etc.)
+
+## Input format
+
+Input CSV must have these columns:
+
+- `SC` (stock code)
+- `CD` (declaration/document number)
+- `Year`
+
+## Run with Azure OpenAI
+
+```bash
+export AZURE_STORAGE_CONNECTION_STRING="DefaultEndpointsProtocol=...;AccountName=...;AccountKey=...;EndpointSuffix=core.windows.net"
+export AZURE_STORAGE_CONTAINER_NAME="container_name"
+export AZURE_OPENAI_API_KEY="..."
+export AZURE_OPENAI_ENDPOINT="https://<your-resource>.openai.azure.com/"
+export AZURE_OPENAI_API_VERSION="2024-12-01-preview"
+
+python3 customs_enrichment_single_prompt.py \
+  --input-csv prod-llm-app-789-lines.csv \
+  --output-csv df_rr_single_prompt.csv \
+  --provider azure \
+  --model gpt-4o-gs-2024-11-20
+```
+
+## Run with OpenAI
+
+```bash
+export OPENAI_API_KEY="..."
+
+python3 customs_enrichment_single_prompt.py \
+  --input-csv prod-llm-app-789-lines.csv \
+  --output-csv df_rr_single_prompt.csv \
+  --provider openai \
+  --model gpt-4.1-mini
+```
+
+## Run with OpenAI-compatible endpoint
+
+```bash
+export OPENAI_API_KEY="..."
+export OPENAI_BASE_URL="https://openrouter.ai/api/v1"
+
+python3 customs_enrichment_single_prompt.py \
+  --input-csv prod-llm-app-789-lines.csv \
+  --output-csv df_rr_single_prompt.csv \
+  --provider openai_compatible \
+  --base-url "$OPENAI_BASE_URL" \
+  --model openai/gpt-4.1-mini
+```
+
+## Optional local JSON mode (no Blob access)
+
+If you already have JSON files downloaded locally:
+
+```bash
+python3 customs_enrichment_single_prompt.py \
+  --input-csv prod-llm-app-789-lines.csv \
+  --output-csv df_rr_single_prompt.csv \
+  --local-json-dir /path/to/jsons \
+  --provider openai \
+  --model gpt-4.1-mini
+```
